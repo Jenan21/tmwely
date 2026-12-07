@@ -1287,8 +1287,8 @@ app.delete('/api/admin/deals/:id', admin, (req, res) => {
 });
 
 // فحص تلقائي لمهل المعاملات كل دقيقة (تنبيه الـ 5 أيام + السحب التلقائي بعد 10 أو 7 أيام)
-setInterval(() => { try { Deals.processDealTimers(pushAnnouncement); } catch (e) { console.error(e); } }, 60 * 1000);
-setTimeout(() => { try { Deals.processDealTimers(pushAnnouncement); } catch (e) { console.error(e); } }, 2000);
+setInterval(() => { try { Deals.processDealTimers(pushAnnouncement); } catch (e) { console.error(e); } }, 60 * 1000).unref();
+setTimeout(() => { try { Deals.processDealTimers(pushAnnouncement); } catch (e) { console.error(e); } }, 2000).unref();
 
 // فحص صحة السيرفر وشارات الإشعارات الحية
 app.get('/api/health', (req, res) => res.json({ ok: true, app: 'jenan-pro', time: new Date().toISOString() }));
@@ -1374,9 +1374,13 @@ app.use(express.static(path.join(__dirname, 'public'), {
 app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'حدث خطأ غير متوقع' }); });
 
-const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n✔ جنان برو — يعمل محلياً على هذا الجهاز: http://localhost:${PORT}`);
-  const lan = getLanUrls(PORT);
-  if (lan.length) console.log(`✔ رابط الموظفين على شبكة المكتب (Wi-Fi): ${lan.join('  |  ')}\n`);
-});
+if (!process.env.VERCEL && require.main === module) {
+  const PORT = Number(process.env.PORT) || 3000;
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`\n✔ جنان برو — يعمل محلياً على هذا الجهاز: http://localhost:${PORT}`);
+    const lan = getLanUrls(PORT);
+    if (lan.length) console.log(`✔ رابط الموظفين على شبكة المكتب (Wi-Fi): ${lan.join('  |  ')}\n`);
+  });
+}
+
+module.exports = app;
