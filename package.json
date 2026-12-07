@@ -1,0 +1,13 @@
+{
+  "name": "jenan-pro-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "جنان برو — مرشد الموظف الذكي لترشيح الجهات التمويلية ومتابعة التسويق والمبيعات",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
